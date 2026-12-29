@@ -1,10 +1,21 @@
-<%- include('partials/header') -%>
-<% for (var i = 0; i <newPost.length; i++) { %>
-        <div>
-            <h1><%= newPost[i].title %></h1>
-            <p id="paragrafo"><%= newPost[i].post.substring(0, 100) + "..." %>
-                <a href="/posts/<%= newPost[i].title %>">[Read more].</a>
-            </p>
-        </div>
-        <% } %>
-<%- include('partials/footer') -%>
+<%- include('partials/header') %>
+<h1 class="hidden"><%= blog.title %></h1>
+<% if (blog.description && page.number === 1) { %><p class="intro"><%= blog.description %></p><% } %>
+<% if (!page.posts.length) { %><p class="empty">Nothing published yet.</p><% } %>
+<ol class="entries">
+  <% for (const post of page.posts) { %>
+  <li>
+    <time datetime="<%= post.publishedAt.toISOString() %>"><%= formatDate(post.publishedAt) %></time>
+    <h2><a href="/posts/<%= encodeURIComponent(post.address) %>"><%= post.title %></a></h2>
+    <p><%= toExcerpt(post.body) %></p>
+  </li>
+  <% } %>
+</ol>
+<% if (page.last > 1) { %>
+<nav class="pages" aria-label="Pages">
+  <% if (page.number > 1) { %><a rel="prev" href="<%= page.number === 2 ? '/' : `/?page=${page.number - 1}` %>">Newer posts</a><% } %>
+  <span>Page <%= page.number %> of <%= page.last %></span>
+  <% if (page.number < page.last) { %><a rel="next" href="/?page=<%= page.number + 1 %>">Older posts</a><% } %>
+</nav>
+<% } %>
+<%- include('partials/footer') %>

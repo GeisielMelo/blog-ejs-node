@@ -1,25 +1,33 @@
-<!DOCTYPE html>
-<html lang="en" dir="ltr">
-
-<head>
-  <meta charset="utf-8">
-  <title>Daily Journal</title>
-  <meta charset="utf-8">
-  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
-  <link rel="stylesheet" href="/css/styles.css">
-  <nav class="navbar navbar-default">
-    <div class="container">
-      <div class="navbar-header">
-        <a class="navbar-brand" href="/">DAILY JOURNAL</a>
-      </div>
-        <ul class="nav navbar-nav navbar-right">
-          <!-- 6 -->
-          <li id="about"><a href="/about">ABOUT US</a></li>
-          <li id="contact"><a href="/contact">CONTACT US</a></li>
-          <li id="compose"><a href="/compose">COMPOSE</a></li>
-        </ul>
-    </div>
-  </nav>
-
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title><%= title ? `${title} | ${blog.title}` : blog.title %></title>
+    <meta name="description" content="<%= locals.description || blog.description %>" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="alternate" type="application/rss+xml" title="<%= blog.title %>" href="/feed.xml" />
+    <% if (locals.address) { %>
+    <link rel="canonical" href="<%= siteUrl + address %>" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="<%= title %>" />
+    <meta property="og:description" content="<%= locals.description %>" />
+    <meta property="og:url" content="<%= siteUrl + address %>" />
+    <% } %>
+  </head>
   <body>
-    <div class="container">
+    <header class="masthead">
+      <a class="name" href="/"><%= blog.title %></a>
+      <nav>
+        <% if (locals.signedIn) { %>
+        <a href="/author/posts/new">Write</a>
+        <a href="/author">Your posts</a>
+        <form method="post" action="/sign-out"><button class="link">Sign out</button></form>
+        <% } else { %>
+        <a href="/feed.xml">RSS</a>
+        <% } %>
+      </nav>
+    </header>
+    <main>

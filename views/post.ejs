@@ -1,4 +1,15 @@
-<%- include('partials/header') -%>
-    <h1><%= title %></h1>
-    <p><%= content %></p>
-<%- include('partials/footer') -%>
+<%- include('partials/header', { address: preview ? '' : `/posts/${encodeURIComponent(post.address)}` }) %>
+<% if (preview) { %>
+<p class="notice">Preview of the last saved version. Only you can see this page. <a href="/author/posts/<%= post.id %>">Back to editing</a></p>
+<% } %>
+<article>
+  <header>
+    <% if (post.publishedAt) { %>
+    <time datetime="<%= post.publishedAt.toISOString() %>"><%= formatDate(post.publishedAt) %></time>
+    <% } %>
+    <h1><%= post.title %></h1>
+    <% if (locals.signedIn && !preview) { %><a href="/author/posts/<%= post.id %>">Edit</a><% } %>
+  </header>
+  <div class="prose"><%- html %></div>
+</article>
+<%- include('partials/footer') %>

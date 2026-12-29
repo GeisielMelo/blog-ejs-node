@@ -1,0 +1,16 @@
+<%- include('partials/header') %>
+<div class="heading">
+  <h1>Your posts</h1>
+  <a class="button" href="/author/posts/new">New post</a>
+</div>
+<% if (!posts.length) { %><p class="empty">No posts yet. Write the first one.</p><% } %>
+<ul class="shelf">
+  <% for (const post of posts) { %>
+  <li>
+    <a href="/author/posts/<%= post.id %>"><%= post.title %></a>
+    <span class="<%= post.published ? 'public' : 'draft' %>"><%= post.published ? 'Published' : 'Draft' %></span>
+    <time datetime="<%= post.updatedAt.toISOString() %>">Saved <%= formatTime(post.updatedAt) %></time>
+  </li>
+  <% } %>
+</ul>
+<%- include('partials/footer') %>

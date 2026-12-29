@@ -1,9 +1,7 @@
-
-</div>
-<div class="footer-padding">
-  <div class="footer">
-    <p>&#169; Copyright  2023 | GeisielMelo</p>
-  </div>
-</div>
-</body>
+    </main>
+    <footer class="colophon">
+      <p>Written by <%= blog.author %></p>
+      <% if (!locals.signedIn) { %><a href="/sign-in">Author sign-in</a><% } %>
+    </footer>
+  </body>
 </html>

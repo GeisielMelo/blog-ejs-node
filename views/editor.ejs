@@ -1,0 +1,31 @@
+<%- include('partials/header') %>
+<% for (const problem of problems) { %><p class="problem" role="alert"><%= problem %></p><% } %>
+<form class="editor" method="post" action="/author/posts<%= post.id ? `/${post.id}` : '' %>">
+  <label for="title">Title</label>
+  <input id="title" name="title" value="<%= post.title %>" maxlength="150" autocomplete="off" required <% if (!post.id) { %>autofocus<% } %> />
+  <label for="body">Text <small>Markdown works here</small></label>
+  <textarea id="body" name="body" rows="16" maxlength="100000">
+<%= post.body %></textarea>
+  <div class="actions">
+    <% if (post.published) { %>
+    <button class="main" name="action" value="save">Update post</button>
+    <button name="action" value="unpublish">Move to drafts</button>
+    <a href="/posts/<%= encodeURIComponent(post.address) %>">View post</a>
+    <% } else { %>
+    <button name="action" value="save">Save draft</button>
+    <button class="main" name="action" value="publish">Publish</button>
+    <% if (post.id) { %><a href="/author/posts/<%= post.id %>/preview">Preview saved draft</a><% } %>
+    <% } %>
+    <% if (post.updatedAt) { %><small>Saved <%= formatTime(post.updatedAt) %></small><% } %>
+  </div>
+</form>
+<% if (post.id) { %>
+<details class="delete">
+  <summary>Delete post</summary>
+  <form method="post" action="/author/posts/<%= post.id %>/delete">
+    <p>This can't be undone.</p>
+    <button class="danger">Delete forever</button>
+  </form>
+</details>
+<% } %>
+<%- include('partials/footer') %>
