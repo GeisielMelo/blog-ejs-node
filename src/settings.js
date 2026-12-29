@@ -11,14 +11,14 @@ const isTimeZone = (name) => {
 const schema = z
   .object({
     PORT: z.coerce.number().int().default(3000),
-    MONGO_URL: z.url({ protocol: /^mongodb(\+srv)?$/ }),
-    SITE_URL: z.url({ protocol: /^https?$/ }),
+    MONGO_URL: z.url({ protocol: /^mongodb(\+srv)?$/ }).default('mongodb://localhost:27018/blog'),
+    SITE_URL: z.url({ protocol: /^https?$/ }).default('http://localhost:3000'),
     TIME_ZONE: z.string().refine(isTimeZone, 'Use a name such as America/Sao_Paulo').default('UTC'),
     PROXIES: z.coerce.number().int().nonnegative().default(0),
-    BLOG_TITLE: z.string().min(1),
+    BLOG_TITLE: z.string().default('Daily Journal'),
     BLOG_DESCRIPTION: z.string().default(''),
-    AUTHOR_NAME: z.string().min(1),
-    AUTHOR_PASSWORD_HASH: z.base64url('Create one with "npm run hash-password"').min(1),
+    AUTHOR_NAME: z.string().default('the author'),
+    AUTHOR_PASSWORD_HASH: z.base64url('Create one with "npm run hash-password"'),
   })
   .transform((env) => ({
     port: env.PORT,
@@ -31,7 +31,8 @@ const schema = z
   }))
 
 export function loadSettings(env) {
-  const result = schema.safeParse(env)
+  const filled = Object.fromEntries(Object.entries(env).filter(([, value]) => value !== ''))
+  const result = schema.safeParse(filled)
   if (!result.success) throw new Error(`Invalid settings:\n${z.prettifyError(result.error)}`)
   return result.data
 }

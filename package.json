@@ -10,6 +10,7 @@
   },
   "scripts": {
     "start": "node src/main.js",
+    "dev": "node --watch --env-file=.env src/main.js",
     "hash-password": "node src/author/hash-password.js",
     "lint": "eslint .",
     "format": "prettier --write .",
