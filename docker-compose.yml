@@ -1,0 +1,44 @@
+name: blog
+
+services:
+  blog:
+    build: .
+    ports:
+      - '127.0.0.1:3000:3000'
+    environment:
+      MONGO_URL: mongodb://mongo:27017/blog
+      SITE_URL: ${SITE_URL:-http://localhost:3000}
+      TIME_ZONE: ${TIME_ZONE:-UTC}
+      PROXIES: ${PROXIES:-0}
+      BLOG_TITLE: ${BLOG_TITLE:-Daily Journal}
+      BLOG_DESCRIPTION: ${BLOG_DESCRIPTION:-}
+      AUTHOR_NAME: ${AUTHOR_NAME:-the author}
+      AUTHOR_PASSWORD_HASH: ${AUTHOR_PASSWORD_HASH:-JGFyZ29uMmlkJHY9MTkkbT02NTUzNix0PTMscD00JG5heTBRa3dmbnhlREVTTitkUlZ5U1EkTkFDVTE0eGFaTzJQejIvWXRvZHpQejg4SWlqUTNHQ3FFS2Z1L0J6bUVpOA}
+    depends_on:
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://localhost:3000/health']
+      interval: 30s
+      start_period: 20s
+      start_interval: 1s
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:8
+    ports:
+      - '127.0.0.1:27018:27017'
+    volumes:
+      - posts:/data/db
+    ulimits:
+      nofile: 64000
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', "db.adminCommand('ping')"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      start_interval: 1s
+    restart: unless-stopped
+
+volumes:
+  posts:
